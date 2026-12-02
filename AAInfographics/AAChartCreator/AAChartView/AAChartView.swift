@@ -285,13 +285,12 @@ public class AAChartView: WKWebView {
 
         // WebKit's JavaScript completion can arrive before the chart's first paint.
         let script = "return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))));"
-        callAsyncJavaScript(script, in: nil, in: .page) { [weak self] result in
+        __callAsyncJavaScript(script, arguments: [:], inFrame: nil, in: .page) { [weak self] _, error in
             guard let self, self.latestDrawRequest == request else { return }
-            switch result {
-            case .success:
-                self.finishInitialRender(.success(()))
-            case .failure(let error):
+            if let error {
                 self.failInitialRenderUnlessReloading(error)
+            } else {
+                self.finishInitialRender(.success(()))
             }
         }
     }
